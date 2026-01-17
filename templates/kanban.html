@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board - CodeAura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fafbfc;
+            color: #172b4d;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Nav - Same as Index */
+        .top-nav {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            padding: 16px 0;
+            flex-shrink: 0;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: rgba(255, 255, 255, 0.2);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Kanban Board Container */
+        .board-container {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-x: auto;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .board-header {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .board-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .board {
+            display: flex;
+            gap: 24px;
+            height: calc(100vh - 200px);
+            align-items: flex-start;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .column {
+            background: #ebecf0;
+            width: 350px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            max-height: 100%;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .column-header {
+            padding: 16px 20px;
+            font-weight: 600;
+            color: #172b4d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .column-content {
+            padding: 12px;
+            overflow-y: auto;
+            flex-grow: 1;
+            min-height: 50px;
+        }
+
+        /* Task Card */
+        .task-card {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            cursor: grab;
+            border-left: 4px solid #dfe1e6;
+            transition: all 0.2s;
+        }
+
+        .task-card:active {
+            cursor: grabbing;
+            transform: rotate(2deg);
+        }
+
+        .task-card:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background: #fdfdfd;
+        }
+
+        .task-card.priority-HIGH {
+            border-left-color: #de350b;
+        }
+
+        .task-card.priority-MEDIUM {
+            border-left-color: #ff991f;
+        }
+
+        .task-card.priority-LOW {
+            border-left-color: #36b37e;
+        }
+
+        .task-title {
+            font-weight: 500;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            color: #172b4d;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #5e6c84;
+        }
+
+        .tag {
+            background: #ebecf0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-placeholder {
+            text-align: center;
+            padding: 20px;
+            color: #6b778c;
+            font-size: 0.85rem;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+            /* Hidden by default */
+        }
+
+        .column-content:empty+.empty-placeholder {
+            display: block;
+            /* Show if empty */
+        }
+
+        /* Add Task Button */
+        .add-task-btn {
+            background: transparent;
+            border: none;
+            color: #5e6c84;
+            padding: 12px;
+            text-align: left;
+            cursor: pointer;
+            width: 100%;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            transition: background 0.2s;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .add-task-btn:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: #172b4d;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Macro for Card -->
+    {% macro render_card(task) %}
+    <div class="task-card priority-{{ task.priority }}" data-id="{{ task.id }}">
+        <div class="task-title"><a href="/task/{{ task.id }}" style="color: inherit; text-decoration: none;">{{
+                task.name }}</a></div>
+        <div class="task-meta">
+            <span style="font-weight:600; font-size: 0.7rem; color: #888;">{{ task.category }}</span>
+            {% if task.due_date %}
+            <span>📅 {{ task.due_date }}</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endmacro %}
+
+    <!-- Nav -->
+    <nav class="top-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">⚡</div>
+                <div class="logo-text">CodeAura Board</div>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="nav-link">👈 Back to List</a>
+                <span class="nav-link" style="opacity: 0.8;">Dragging is Auto-Saved</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Board -->
+    <div class="board-container">
+        <div class="board-header">
+            <h1 class="board-title">My Project Board</h1>
+            <div>
+                <!-- Simple Add Task (redirects to home add for now or could implement modal later) -->
+                <a href="/" class="nav-link" style="background:#ff6b35; color:white;">+ New Task</a>
+            </div>
+        </div>
+
+        <div class="board">
+            <!-- TO DO Column -->
+            <div class="column">
+                <div class="column-header">
+                    <span>📝 To Do</span>
+                    <span class="tag">{{ tasks|selectattr('status', 'equalto', 'todo')|list|length }}</span>
+                </div>
+                <div class="column-content" id="todo" data-status="todo">
+                    {% for task in tasks if task.status == 'todo' %}
+                    {{ render_card(task) }}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- IN PROGRESS Column -->
+            <div class="column" style="background: #e3f2fd;">
+                <div class="column-header" style="color: #0c66e4;">
+                    <span>🚧 In Progress</span>
+                    <span class="tag">{{ tasks|selectattr('status', 'equalto', 'doing')|list|length }}</span>
+                </div>
+                <div class="column-content" id="doing" data-status="doing">
+                    {% for task in tasks if task.status == 'doing' %}
+                    {{ render_card(task) }}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- DONE Column -->
+            <div class="column" style="background: #e3fcef;">
+                <div class="column-header" style="color: #006644;">
+                    <span>✅ Done</span>
+                    <span class="tag">{{ tasks|selectattr('status', 'equalto', 'done')|list|length }}</span>
+                </div>
+                <div class="column-content" id="done" data-status="done">
+                    {% for task in tasks if task.status == 'done' %}
+                    {{ render_card(task) }}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize SortableJS for all columns
+        const columns = document.querySelectorAll('.column-content');
+
+        columns.forEach(column => {
+            new Sortable(column, {
+                group: 'shared', // Allow dragging between lists
+                animation: 150,
+                ghostClass: 'sortable-ghost',
+                onEnd: function (evt) {
+                    const itemEl = evt.item;
+                    const newStatus = evt.to.getAttribute('data-status');
+                    const taskId = itemEl.getAttribute('data-id');
+
+                    // Call API to update status
+                    fetch(`/api/update_status/${taskId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ status: newStatus }),
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log('Success:', data);
+                            // Optional: Update counters
+                        })
+                        .catch((error) => {
+                            console.error('Error:', error);
+                            alert('Failed to save move!');
+                        });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

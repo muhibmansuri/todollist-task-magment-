@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Details - CodeAura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fafbfc;
+            color: #172b4d;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #dfe1e6;
+            overflow: hidden;
+        }
+
+        .header {
+            padding: 24px;
+            border-bottom: 1px solid #dfe1e6;
+            background: #f4f5f7;
+        }
+
+        .title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .badges span {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .badge-HIGH {
+            background: #ffebe6;
+            color: #bf2600;
+        }
+
+        .badge-MEDIUM {
+            background: #fff0b3;
+            color: #172b4d;
+        }
+
+        .badge-LOW {
+            background: #e3fcef;
+            color: #006644;
+        }
+
+        .content {
+            padding: 24px;
+        }
+
+        .section-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+
+        /* Comments */
+        .comment-box {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: #0052cc;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .comment-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dfe1e6;
+            border-radius: 6px;
+        }
+
+        .comment-btn {
+            padding: 8px 16px;
+            background: #0052cc;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .comment-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 12px;
+        }
+
+        .comment-body {
+            background: #f4f5f7;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+        }
+
+        .comment-meta {
+            font-size: 0.75rem;
+            color: #5e6c84;
+            margin-top: 4px;
+        }
+
+        /* Files */
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border: 1px solid #dfe1e6;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            transition: 0.2s;
+        }
+
+        .file-item:hover {
+            background: #f4f5f7;
+        }
+
+        .file-link {
+            text-decoration: none;
+            color: #0052cc;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #5e6c84;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-btn:hover {
+            color: #172b4d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div style="width: 100%; max-width: 1000px;">
+        <a href="/" class="back-btn">← Back to Dashboard</a>
+
+        <div class="container">
+            <!-- Left: Task Details & Comments -->
+            <div class="card">
+                <div class="header">
+                    <div class="title">{{ task.name }}</div>
+                    <div class="badges">
+                        <span class="badge-{{ task.priority }}">{{ task.priority }}</span>
+                        <span style="background: #eae6ff; color: #403294;">{{ task.category }}</span>
+                        <span style="background: #dfe1e6;">Due: {{ task.due_date }}</span>
+                    </div>
+                </div>
+                <div class="content">
+                    <div class="section-title">💬 Team Chat</div>
+
+                    <div class="comment-list">
+                        {% for comment in comments %}
+                        <div class="comment-item">
+                            <div class="avatar">{{ comment.username[0]|upper }}</div>
+                            <div>
+                                <div class="comment-body">{{ comment.content }}</div>
+                                <div class="comment-meta">{{ comment.username }} • {{ comment.timestamp }}</div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p style="color: #6b778c; font-style: italic;">No comments yet. Start the conversation!</p>
+                        {% endfor %}
+                    </div>
+
+                    <form action="/task/{{ task.id }}" method="POST" class="comment-box">
+                        <input type="text" name="comment" value="1" hidden>
+                        <input type="text" name="content" class="comment-input" placeholder="Write a comment..."
+                            required>
+                        <button type="submit" class="comment-btn">Send</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right: Attachments & Actions -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="card">
+                    <div class="content">
+                        <div class="section-title">📎 Attachments</div>
+
+                        {% for file in files %}
+                        <div class="file-item">
+                            <a href="/uploads/{{ file.filename }}" target="_blank" class="file-link">
+                                📄 {{ file.filename }}
+                            </a>
+                        </div>
+                        {% else %}
+                        <p style="color: #6b778c; font-size: 0.9rem;">No files attached.</p>
+                        {% endfor %}
+
+                        <form action="/task/{{ task.id }}" method="POST" enctype="multipart/form-data"
+                            style="margin-top: 15px; border-top: 1px solid #dfe1e6; padding-top: 15px;">
+                            <input type="file" name="file" style="margin-bottom: 10px; width: 100%; font-size: 0.9rem;">
+                            <button type="submit"
+                                style="width: 100%; padding: 8px; border: 1px solid #dfe1e6; background: white; border-radius: 4px; cursor: pointer;">Upload
+                                File</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="content">
+                        <div class="section-title">⚡ Actions</div>
+                        <a href="/done/{{ task.id }}"
+                            style="display: block; text-align: center; background: #e3fcef; color: #006644; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-bottom: 10px;">
+                            ✅ Mark Complete
+                        </a>
+                        <a href="/delete/{{ task.id }}"
+                            style="display: block; text-align: center; background: #ffebe6; color: #bf2600; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: 600;">
+                            🗑️ Delete Task
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

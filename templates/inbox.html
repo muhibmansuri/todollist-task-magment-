@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inbox - CodeAura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fafbfc;
+            color: #172b4d;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #dfe1e6;
+            padding-bottom: 15px;
+        }
+
+        .user-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #ebecf0;
+            transition: background 0.2s;
+        }
+
+        .user-item:hover {
+            background: #f4f5f7;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #0052cc;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .user-info {
+            flex-grow: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #172b4d;
+        }
+
+        .action-btn {
+            background: #ebecf0;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #172b4d;
+            font-weight: 500;
+        }
+
+        .action-btn:hover {
+            background: #dfe1e6;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: #5e6c84;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📥 Inbox</h1>
+            <a href="/" class="back-link">Back to Dashboard</a>
+        </div>
+
+        <a href="/group-chat"
+            style="display: block; background: #0052cc; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-bottom: 20px;">
+            👥 Join General Group Chat
+        </a>
+
+        <ul class="user-list">
+            {% for user in users %}
+            <li class="user-item">
+                <div class="user-avatar">{{ user.username[0]|upper }}</div>
+                <div class="user-info">
+                    <div class="user-name">{{ user.username }}
+                        {% if user.unread_count and user.unread_count > 0 %}
+                        <span style="color: #ff5252; font-weight: 800;">({{ user.unread_count }} New)</span>
+                        {% endif %}
+                    </div>
+                    <div style="font-size: 0.8rem; color: #5e6c84;">Click to chat</div>
+                </div>
+                <a href="/messages/{{ user.id }}" class="action-btn">Chat 💬</a>
+            </li>
+            {% else %}
+            <div style="text-align: center; padding: 20px; color: #6b778c;">No other users found. Invite some
+                colleagues!</div>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+
+</html>

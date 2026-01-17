@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Productivity Dashboard</title>
+    <!-- Google Fonts for Modern Typography -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --accent-color: #0052cc;
+            --text-main: #172b4d;
+            --text-muted: #5e6c84;
+            --success: #36b37e;
+            --warning: #ffab00;
+            --danger: #ff5630;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Modern Navbar Styles */
+        nav {
+            background: #0052cc;
+            background: linear-gradient(135deg, #0052cc 0%, #0747a6 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Task Layout Grid */
+        .grid-main {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .grid-main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Section Styling */
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #ebecf0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-body {
+            padding: 25px;
+        }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #ebecf0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--accent-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #0747a6;
+        }
+
+        /* Task Item Styling */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .task-item {
+            background: white;
+            border: 1px solid #ebecf0;
+            padding: 18px;
+            border-radius: 12px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .task-item:hover {
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+            border-color: #d2d5d9;
+        }
+
+        .priority-HIGH {
+            border-left: 5px solid var(--danger);
+        }
+
+        .priority-MEDIUM {
+            border-left: 5px solid var(--warning);
+        }
+
+        .priority-LOW {
+            border-left: 5px solid var(--success);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            max-width: 70%;
+        }
+
+        .task-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .badge-high {
+            background: #ffebe6;
+            color: #bf2600;
+        }
+
+        .badge-medium {
+            background: #fff0b3;
+            color: #ff8b00;
+        }
+
+        .badge-low {
+            background: #e3fcef;
+            color: #006644;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-success {
+            background: #e3fcef;
+            color: #006644;
+        }
+
+        .btn-danger {
+            background: #ffebe6;
+            color: #bf2600;
+        }
+
+        .btn-success:hover {
+            background: #36b37e;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff5630;
+            color: white;
+        }
+
+        /* Completed Tasks List */
+        .completed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .completed-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fdfdfd;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid #ebecf0;
+            color: #5e6c84;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .stat-value {
+                font-size: 2.5rem;
+            }
+
+            .section-card {
+                border-radius: 12px;
+            }
+
+            .task-badge {
+                font-size: 0.7rem;
+                padding: 2px 6px;
+            }
+
+            .completed-item {
+                padding: 10px;
+            }
+        }
+
+        /* Pulsing Animation */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #172b4d;
+        }
+
+        .office-task-item {
+            background: #fff0b3;
+            border: 1px solid #ffce00;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            color: #172b4d;
+        }
+
+        .close-modal {
+            background: #172b4d;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="nav-logo">⚡ CodeAura</a>
+            <div class="nav-links">
+                {% if current_user.is_authenticated %}
+                <span class="nav-link" style="opacity: 0.8;">👋 Hi, {{ current_user.username }}</span>
+                <a href="/kanban" class="nav-link"
+                    style="background: rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.4);">📋 Board View</a>
+                <a href="/calendar" class="nav-link">🗓️ Calendar</a>
+                <a href="/inbox" class="nav-link">
+                    💬 Inbox
+                    {% if unread_msg_count and unread_msg_count > 0 %}
+                    <span
+                        style="background: #ff5252; color: white; padding: 2px 6px; border-radius: 10px; font-size: 0.75rem; margin-left: 5px;">{{
+                        unread_msg_count }}</span>
+                    {% endif %}
+                </a>
+                {% if current_user.is_admin %}
+                <a href="/assign" class="nav-link" style="background: #d9534f; border: 1px solid #c9302c;">🛡️ Admin
+                    Panel (Assign)</a>
+                {% endif %}
+                <a href="/ai-advisor" class="nav-link">🤖 AI Advisor</a>
+                <a href="/chart" target="_blank" class="nav-link">📈 Analytics</a>
+                <a href="/stats" class="nav-link">📊 Reports</a>
+                <a href="/export-csv" class="nav-link">📥 Export</a>
+                <a href="/logout" class="nav-link" style="background: rgba(255,255,255,0.2);">Logout</a>
+                {% else %}
+                <a href="/login" class="nav-link">Login</a>
+                <a href="/register" class="nav-link">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Stats Row -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-value">{{ tasks|length }}</span>
+                <span class="stat-label">Total Tasks</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ tasks|selectattr('done', 'equalto', 1)|list|length }}</span>
+                <span class="stat-label">Completed</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ tasks|selectattr('done', 'equalto', 0)|list|length }}</span>
+                <span class="stat-label">Pending</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{% if tasks %}{{ ((tasks|selectattr('done', 'equalto', 1)|list|length /
+                    tasks|length) * 100)|round(1) }}%{% else %}0%{% endif %}</span>
+                <span class="stat-label">Success Rate</span>
+            </div>
+        </div>
+
+        <div class="grid-main">
+            <!-- Add Task Section -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">✨ New Task</h2>
+                </div>
+                <div class="section-body">
+                    <form action="/add" method="POST" class="task-form">
+                        <div class="form-group">
+                            <label>Task Name</label>
+                            <input type="text" name="name" placeholder="What needs to be done?" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select name="category">
+                                <option value="Work">💼 Work</option>
+                                <option value="Personal">🏠 Personal</option>
+                                <option value="Learning">📚 Learning</option>
+                                <option value="Urgent">🔥 Urgent</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority</label>
+                            <select name="priority">
+                                <option value="LOW">🟢 Low</option>
+                                <option value="MEDIUM">🟡 Medium</option>
+                                <option value="HIGH" selected>🔴 High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Due Date</label>
+                            <input type="text" name="due_date" placeholder="DD-MM (e.g. 25-12)">
+                        </div>
+                        <button type="submit" class="btn-primary">Add Task</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Active Tasks List -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        {% if viewing_user %}
+                        📌 Tasks for: {{ viewing_user.username }}
+                        {% else %}
+                        📌 My Active Journey
+                        {% endif %}
+                    </h2>
+                </div>
+                <div class="section-body">
+                    <div class="task-list">
+                        {% set pending_tasks = tasks|selectattr('done', 'equalto', 0)|list %}
+                        {% for task in pending_tasks %}
+                        <div class="task-item priority-{{ task.priority }}">
+                            <div class="task-header">
+                                <div class="task-title">
+                                    <a href="/task/{{ task.id }}"
+                                        style="color: #0052cc; text-decoration: none; font-weight: 600;">
+                                        {{ task.name }} 💬
+                                        {% if task.unread_comments and task.unread_comments > 0 %}
+                                        <span
+                                            style="background: #ff5252; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; vertical-align: middle; margin-left: 5px; animation: pulse 2s infinite;">NEW
+                                            COMMENT</span>
+                                        {% endif %}
+                                    </a>
+                                </div>
+                                <span class="task-badge badge-{{ task.priority|lower }}">{{ task.priority }}</span>
+                            </div>
+
+                            <div class="task-meta">
+                                <span>📁 {{ task.category }}</span>
+                                {% if current_user.is_admin and task.owner_name %}
+                                <span
+                                    style="background: #ebf2ff; color: #0052cc; padding: 2px 6px; border-radius: 4px; font-weight: 600;">👤
+                                    {{ task.owner_name }}</span>
+                                {% endif %}
+                                <span>📅 {{ task.due_date if task.due_date else 'No due date' }}</span>
+                            </div>
+
+                            <div class="task-actions">
+                                <a href="/done/{{ task.id }}" class="btn-sm btn-success">Mark Done</a>
+                                <a href="/delete/{{ task.id }}" class="btn-sm btn-danger"
+                                    onclick="return confirm('Pakka delete karna hai?')">Delete</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        {% if not pending_tasks %}
+                        <div style="text-align: center; color: #5e6c84; padding: 40px;">
+                            <div style="font-size: 3rem; margin-bottom: 20px;">🎉</div>
+                            <p>Sab kaam ho gaya! Aap abhi free hain.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Completed Tasks Mini-List -->
+                    {% set completed_tasks = tasks|selectattr('done', 'equalto', 1)|list %}
+                    {% if completed_tasks %}
+                    <div style="margin-top: 40px; border-top: 1px solid #ebecf0; padding-top: 25px;">
+                        <h3 style="font-size: 1rem; color: #5e6c84; margin-bottom: 15px;">Recently Completed ✅</h3>
+                        <div class="completed-list">
+                            {% for task in completed_tasks|reverse %}
+                            {% if loop.index <= 5 %} <div class="completed-item">
+                                <span>{{ task.name }}</span>
+                                <small style="color: #999;">{{ task.completed_on }}</small>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Office Tasks Notification Overlay -->
+    {% if office_tasks %}
+    <div class="modal-overlay" id="office-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span>🏢 New Office Tasks Assigned!</span>
+            </div>
+            <div style="max-height: 300px; overflow-y: auto;">
+                {% for ot in office_tasks %}
+                <div class="office-task-item">
+                    <strong>{{ ot.name }}</strong>
+                    <div style="font-size: 0.8rem; margin-top: 5px;">Priority: {{ ot.priority }} | Due: {{ ot.due_date
+                        }}
+                    </div>
+                    <a href="/task/{{ ot.id }}" class="btn-sm btn-success"
+                        style="display: inline-block; margin-top: 10px; background: #0052cc; color: white;">View
+                        Details</a>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="close-modal" onclick="document.getElementById('office-modal').style.display='none'">Okay, Got
+                it!</button>
+        </div>
+    </div>
+    {% endif %}
+
+    <script>
+        // Auto-hide modal if user clicks outside
+        window.onclick = function (event) {
+            let modal = document.getElementById('office-modal');
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+
+</html>
